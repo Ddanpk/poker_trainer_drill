@@ -1,0 +1,939 @@
+{
+  "poker_bot_trainer_blueprint": {
+    "description": "Blueprint estratégica para bot trainer de poker - Guia de decisões em diferentes cenários de jogo",
+    "scenarios": [
+      {
+        "id": 1,
+        "name": "SRP IP PFR",
+        "description": "Single Raised Pot - In Position - Pre-Flop Raiser",
+        "streets": {
+          "flop": {
+            "vs_check": {
+              "action": "B25",
+              "description": "Apostar com todas as mãos nos bordos que não são médios-baixos conectados",
+              "exceptions": [
+                {
+                  "condition": "Bordos médios conectados",
+                  "action": "Check",
+                  "examples": ["7s6h5d", "Ah2s3d", "8s7s5h", "monotone"],
+                  "description": "Jogar de check com todas as mãos aqui"
+                }
+              ]
+            },
+            "vs_check_raise": {
+              "strategy": "Não foldar pares e bons draws versus sizes normais (4.5x), adaptar versus sizes diferentes"
+            },
+            "vs_donk": {
+              "strategy": "Overcall vs até 75% size"
+            }
+          },
+          "turn": {
+            "vs_xc_x": {
+              "action": "Bet 75%",
+              "condition": "Dependendo da carta no turn",
+              "bluff_strategy": "Blefar com mãos que tenham qualquer tipo de equidade e a textura não seja ruim para nosso range",
+              "avoid": "Evite apostar com mãos que não podem claramente ir pra 3 streets de valor",
+              "note": "Polarize bem seu range no Turn. Ambos os perfis overblefam river nessa linha (após pagar uma aposta baixa flop)"
+            },
+            "vs_xc_xr": {
+              "strategy": "Somente continuar com mãos que dominam valor",
+              "action": "Ir All-In linear o topo do range que domina o range de call do vilão",
+              "note": "Sempre que estivermos em uma situação em que o adversário está underblefando, vamos querer fastplayar os nuts"
+            },
+            "vs_xr_b": {
+              "strategy": "Pagar somente com ótimos draws e mãos que dominem valor"
+            },
+            "vs_xr_x": {
+              "action": "Betar 1/3 com o nosso range inteiro",
+              "note": "Vai existir um underraise aqui e um overfold River após o call"
+            },
+            "vs_x_x": {
+              "action": "Betar todos os blefes por B50",
+              "note": "Tem um grande overfold aqui"
+            },
+            "vs_x_b": {
+              "strategy": "Podemos pagar todos os bluffcatchers (e dar call no river também, tirando overbets)",
+              "raise": "Raise somente por valor"
+            }
+          },
+          "river": {
+            "vs_xc_xc_x": {
+              "bluff": "Bluff qualquer mão que não tenha valor de showdown em qualquer board em qualquer formação",
+              "bluff_note": "Lembre que seremos seletivos com os blefes no turn",
+              "value_sizing": "Use de 50% a 120%, por valor, adapte sua size à força da sua mão",
+              "warning": "MUITA atenção a regs ajustando aqui e começando a dar overcall, se você perceber isso, ajuste instantaneamente. Caso você não o faça, vai perder MUITO EV"
+            },
+            "vs_xc_xr_b": {
+              "strategy": "Foldar todas as mãos que não dominam valor versus ambos os perfis"
+            },
+            "vs_xc_xx_b": {
+              "strategy": "SEMPRE dê bluffcatch, contra sizes de até pot",
+              "note": "Linha bem overblefada"
+            },
+            "vs_xc_x_x": {
+              "bluff": "Blefe qualquer mão sem valor de showdown",
+              "sizing": "Use 120% ou 50%",
+              "value": "Ajuste o seu tamanho de aposta por valor de acordo com a força da sua mão"
+            },
+            "vs_xr_xc_x": {
+              "action": "Betar todos os blefes por B50"
+            },
+            "vs_xr_b_b": {
+              "strategy": "Pagar apenas com mãos que dominem valor"
+            },
+            "vs_x_b_b": {
+              "strategy": "Overcall com todos os bluffcatchers (até quando usam sizes até 75% Turn), a não ser que eles overbetem river"
+            },
+            "vs_x_b_x": {
+              "action": "Betar todos os blefes por 120 ou 50%",
+              "sizing_note": "Se o vilão usou size alto turn, size baixo river e vice versa",
+              "note": "Existe um grande overfold para todos os sizes, então nunca dê check behind com uma mão sem valor de showdown, mesmo que tenha propriedades ruins de blocker"
+            },
+            "vs_x_xc_x": {
+              "action": "Betar todos os blefes por B100"
+            }
+          }
+        }
+      },
+      {
+        "id": 2,
+        "name": "3BP IP PFR",
+        "description": "3-Bet Pot - In Position - Pre-Flop Raiser",
+        "streets": {
+          "flop": {
+            "vs_x": {
+              "action": "Cbet range com a size de 25% em quase todos os bordos",
+              "fold_frequency": "Regs foldam 32% e o GTO 35%, porém vamos explorar esse overcall a partir do turn",
+              "check_range": {
+                "condition": "Bordos 9 high ou menor com straight possível",
+                "examples": ["986", "875", "654"],
+                "suits": "Não importa se rainbow, two tone ou monotone",
+                "reason": "Incentivado pela ineficiência da população em desenvolver um range de lead nessas texturas"
+              }
+            },
+            "vs_xr": {
+              "strategy": "Continuar somente com TP+ e bons draws"
+            },
+            "vs_donk": {
+              "strategy": "Pagar com qualquer par e draw versus size de até 75%"
+            }
+          },
+          "turn": {
+            "vs_xc_x": {
+              "action": "Bet todos os blefes com size de 75% em todos os spots",
+              "exceptions": [
+                {
+                  "condition": "Turn for muito ruim (acertar vários dois pares e straights pro vilão nas cartas médias)",
+                  "examples": ["T86 - 9", "J87 - T"]
+                }
+              ],
+              "flush_cards": "Flush cards são boas para o IP, portanto não tenha medo de barrelar e mandar o 3° barril river",
+              "polarization": "Sempre polarize muito seu range, dê check behind com mãos médias, visto que os fishes overblefam muito com a linha de probe river",
+              "protection": "Nunca busque proteção, se você tem uma mão de valor médio que está pensando em proteger, siga a orientação acima"
+            },
+            "vs_x_b": {
+              "defense": "Nos poucos spots que daremos check range nossa defesa será bem intuitiva",
+              "strategy": "Na dúvida sempre prefira pagar do que foldar",
+              "reason": "Há overfold no river quando o vilão dá check, um overblefe quando eles betam e um overfold para o raise em quando eles betam novamente com determinadas sizes"
+            },
+            "vs_x_x": {
+              "bluff": "Betar todos os blefes por B50",
+              "note": "Overfold grande aqui",
+              "medium_hands": "Check todas as mãos de valor médio",
+              "value": "Polarize seu range de valor, apostar somente mãos que possuem duas streets"
+            },
+            "vs_xr_b": {
+              "strategy": "Fold todas as mãos que não possam melhorar bem e não dominam valor vs ambos os perfis",
+              "note": "Há um grande underblefe",
+              "preference": "Prefira foldar um TPGK e pagar com um FD"
+            },
+            "vs_xr_x": {
+              "air_draws": "Betar air e draws fracos por B25",
+              "value": "Com valor na dúvida, betar o topo do range e dar check com mãos média, nuts invulneráveis e draws fortes"
+            },
+            "vs_d_d_and_xc_d": {
+              "strategy": "Nunca fold um bluffcatcher, a não ser que eles usem duas overbets",
+              "note": "Ter em mente também que a linha XC30-B é extremamente overblefada"
+            }
+          },
+          "river": {
+            "vs_xc_xc_x": {
+              "vs_regs": {
+                "bluff_caution": "Muito cuidado em blefar regs aqui, não há um overfold significativo",
+                "bluff_strategy": "Seja bem seletivo com os blefes e aceite dar give up com mãos que sem SDV",
+                "advice": "Não force agressão aqui, blefe apenas os melhores blefes",
+                "value": "Não vá thin por valor",
+                "vs_raise": "NUNCA pague um bluffcatch vs raise - apenas pagar com os nuts"
+              },
+              "vs_fishes": {
+                "bluff": "Blefar qualquer mão sem valor de showdown com o size de B50",
+                "vs_raise": "Nunca dar call com um bluffcatcher enfrentando um raise nesta linha"
+              }
+            },
+            "vs_xc_x_b": {
+              "strategy": "Favorecer dar call com todos os bluffcatchers pois a linha é overblefada até em posições mais tights",
+              "caution": "Cuidado somente com bordos A high"
+            },
+            "vs_xc_x_x": {
+              "bluff": "Sempre betar os blefes",
+              "note": "Existe um overfold grande pra todos os sizes, então nunca dar check com uma mão sem valor de showdown",
+              "after_xc30": "Após flop XC30, betar todos os blefes por B30, B120 ou all in",
+              "sizing_choice": "Escolha a size de blefe baseado no que faz sentido com o seu range de valor",
+              "value": "Dar value bet com TP+"
+            },
+            "vs_xr_xc_x": {
+              "action": "Betar todos os blefes"
+            },
+            "vs_xr_x_x": {
+              "bluff": "Betar todos os blefes por B50",
+              "note": "Existe um overfold grande pra todos os sizes, então nunca dar check com uma mão sem valor de showdown"
+            },
+            "vs_xr_b_b": {
+              "strategy": "NUNCA dê bluffcatch nessa linha, não importa o perfil, textura ou blockers"
+            },
+            "vs_x_b_b": {
+              "strategy": "Tomar cuidado ao enfrentar duas bets grandes, especialmente de formações mais tights",
+              "general": "No geral, favorecer dar call com todos os bluffcatchers"
+            },
+            "vs_x_b_x_or_x_xc_x": {
+              "bluff": "Betar todos os blefes, não importa as posições",
+              "note": "Existe um overfold grande pra todos os sizes, então nunca dar check com uma mão sem valor de showdown"
+            },
+            "vs_x_x_b": {
+              "strategy": "No geral, favorecer dar call com todos os bluffcatchers vs B30-75",
+              "note": "Linha extremamente overblefada por fishes, um pouco overblefada por regs",
+              "vs_large": "Fold vs B100+"
+            },
+            "vs_xc_xr_b": {
+              "strategy": "Foldar todos os bluffcatchers",
+              "note": "Linha muito underblefada"
+            },
+            "vs_donk": {
+              "strategy": "Nunca fold um bluffcatcher vs fish, a não ser vs sizes muito altas (100%+)"
+            }
+          }
+        },
+        "notes": {
+          "btn_vs_oop": "A grande diferença entre BTNxOOP e BBxSB é que no BBxSB não há um grande overfold vs 2nd barrel, porém existe um gigantesco overfold vs delay c-bet e raise vs probe até B50 deles",
+          "check_range": "Portanto podemos desenvolver um maior range de check quando estivermos BBxSB",
+          "ev_summary": {
+            "btn_vs_oop": "Ser muito aggro no 2nd barrel",
+            "bb_vs_sb": "Ser muito aggro após check behind flop (tanto com raises como com delay c-bets)"
+          }
+        }
+      },
+      {
+        "id": 3,
+        "name": "SRP OOP PFR",
+        "description": "Single Raised Pot - Out of Position - Pre-Flop Raiser",
+        "streets": {
+          "flop": {
+            "c_bet": {
+              "check_range": "Check range em boards low (9hi ou menor)",
+              "bet_range": "Betar range (size 25%) nos outros boards",
+              "preferred_boards": ["A high", "K high", "flop com duas cartas altas", "boards desconectados"]
+            },
+            "vs_r": {
+              "vs_regs": {
+                "strategy": "Foldar as piores mãos que são mixed por teoria",
+                "reason": "Os regulares barrelam 5% a mais que o GTO no Turn"
+              },
+              "vs_fishes": {
+                "bluffcatchers": "Overcall com todos os bluffcatchers",
+                "note": "A linha de R-B-B é extremamente overblefada por fishes",
+                "weak_draws": "Não pagar com draws fracos, pois eles apostam o turn mais frequentemente do que deveriam, diminuindo assim a nossa realização"
+              }
+            },
+            "vs_b_stab": {
+              "strategy": "Pagar com qualquer par ou draw versus sizes de até 75%",
+              "fastplay": "Fazer fastplay vs sizes altas (75%+)"
+            }
+          },
+          "turn": {
+            "vs_c": {
+              "sizing": "Sempre quando betar, a size deve ser baixa (25%)",
+              "good_hands": "Dar check com mãos boas e média pra dar XC",
+              "nuts": "Dar check com nuts para dar XR",
+              "bluffs": {
+                "with_equity": "Blefes com equidade vamos querer betar",
+                "without_equity": "Blefes sem equidade vamos de give up para explorar o river caso o vilão dê check behind, reabrindo com essas mãos"
+              }
+            },
+            "vs_x": {
+              "action": "Apostar todos os blefes (16% de overfold!) com B50",
+              "exception": "Exceto se o turn for muito bom pro vilão",
+              "example": "Ex: 964 7"
+            },
+            "vs_b_b": {
+              "strategy": "Pagar com 2nd pair+ e bons draws após o flop ter sido B25-B50"
+            },
+            "vs_bc": {
+              "description": "Após termos dado check/raise flop",
+              "fold_frequencies": "Frequências de fold são bem próximas da teoria",
+              "aggressive_spots": "As maiores frequências de fold dos dois perfis são turn overcards, então podemos ser mais agressivos nelas",
+              "barrel_strategy": "Continue barrelando com um range polarizado por B75-120 (normalmente TPGK+ e gutshot+ como blefe)",
+              "short_spr": "Se o SPR tiver bem menor que o normal (o jogador começou a mão com 50bb ou menos), shovar as mãos boas e melhores draws"
+            },
+            "vs_r_b": {
+              "vs_regs": {
+                "strategy": "Pagar comente com mãos que dominam valor"
+              },
+              "vs_fishes": {
+                "strategy": "Call com todos os bluffcatchers",
+                "note": "Node extremamente overblefado por fishes no turn e no river"
+              }
+            }
+          },
+          "river": {
+            "vs_c_c": {
+              "bluff": "Betar todos os blefes com a size de 50-120%",
+              "sizing_basis": "Baseado na textura e no que você quer representar",
+              "note": "Overfold significativo vs todos os sizes (após B25 turn)",
+              "medium_hands": "Se sua mão não for uma bet por valor clara no river, favorecer o check com a intenção de dar XC contra B30-100 e XF contra overbets"
+            },
+            "vs_c_x": {
+              "bluff": "Betar todos os blefes aqui (~10% de overfold!)",
+              "sizing": "Escolha a size baseado na textura e no que você quer representar",
+              "value": "Com as mãos de valor, betar de acordo com a força da mão",
+              "thin_value": "Podemos apostar muito por thin value também pois eles dão underraise (9% a menos do que o solver vs B25)"
+            },
+            "vs_c_x_b": {
+              "strategy": "Dar call com todos os bluffcatchers enfrentando B30-75 e foldar contra bets maiores"
+            },
+            "vs_c_c_b": {
+              "vs_regs": {
+                "strategy": "Foldar todos os bluffcatchers. Somente dar call se dominar valor"
+              },
+              "vs_fishes": {
+                "strategy": "Dar call com todos os bluffcatchers enfrentando B30-100 e foldar contra overbets"
+              }
+            },
+            "vs_c_b_b": {
+              "strategy": "Dar call com todos os bluffcatchers contra B30-120",
+              "note": "Linha muito overblefada"
+            },
+            "vs_b_b_b": {
+              "after_b30_flop": "Normalmente depois de B30 flop, todos os sizes são overblefados",
+              "after_b50_flop": "Depois de B50 flop, todos os size são close (então blockers podem ser bem úteis)",
+              "after_b70_flop": "Depois de B70+ flop, todos os sizes são underblefados"
+            },
+            "vs_r_b_b": {
+              "vs_regs": {
+                "strategy": "Foldar todos os bluffcatchers"
+              },
+              "vs_fishes": {
+                "strategy": "Call com todos os bluffcatchers, não importa o size",
+                "note": "Linha extremamente overblefada por fishes"
+              }
+            },
+            "vs_r_x": {
+              "bluff": "Betar todos os blefes por B70 ou B150",
+              "note": "Existe um overfold grande pra todos os sizes, então nunca dar check com uma mão sem valor de showdown"
+            },
+            "vs_r_x_b": {
+              "strategy": "Dar call com todos os bluffcatchers enfrentando B30-120"
+            },
+            "vs_b_x": {
+              "bluff": "Betar todos os blefes com a size de 50% a 150%",
+              "sizing_thought": "Pensando no que você quer representar, como default, todos os sizes são close em EV",
+              "note": "Existe um overfold grande pra todos os sizes, então nunca dar check com uma mão sem valor de showdown"
+            },
+            "vs_b_x_b": {
+              "strategy": "Dar call com todos os bluffcatchers"
+            },
+            "vs_bc_c": {
+              "description": "No caso em que damos check/raise flop e continuamos barrelando turn",
+              "strategy": "Ser seletivo com os blefes, evitar bloquear o range de fold e tender a blefar mais se vários draws tiverem missado"
+            },
+            "vs_x_b_b": {
+              "strategy": "Dar call com todos os bluffcatchers, versus sizes de até 100%",
+              "note": "Muito overblefado"
+            },
+            "vs_x_c": {
+              "bluff": "Betar todos os blefes com a size de overbet (120 ou 150%)"
+            },
+            "vs_x_x": {
+              "condition": "Caso por algum motivo não tenha apostado turn (talvez pela carta ter sido muito boa pro vilão)",
+              "action": "Apostar todos os blefes com a size de 120% aqui"
+            }
+          }
+        }
+      },
+      {
+        "id": 4,
+        "name": "3BP OOP PFR",
+        "description": "3-Bet Pot - Out of Position - Pre-Flop Raiser",
+        "streets": {
+          "flop": {
+            "c_bet": {
+              "bet_range": "Betar range (size 25%) na maioria dos boards",
+              "check_range": "Check range em boards low (9hi ou menor)"
+            },
+            "vs_r": {
+              "vs_regs": {
+                "strategy": "Approach GTO, a não ser que seja um size de raise muito alto ou um perfil de reg muito passivo",
+                "exception": "Nesses casos overfoldar um pouco"
+              },
+              "vs_fishes": {
+                "strategy": "Dar muito overcall aqui contra sizes normais de raise",
+                "reason": "Existe vários exploits futuros (as linhas R-B-B e R-X-B são bem overblefadas; a linha R-X-F é bem overfoldada)",
+                "additional": "Além disso eles dão mais raises do que deveriam aqui contra a size baixa, portanto sempre vamos procurar induzir raises com nossas mãos de valor"
+              }
+            },
+            "vs_b_stab": {
+              "strategy": "Approach GTO enfrentando B30-B50, favorecendo dar mais raise que a teoria com mãos mixed (especialmente contra o BTN)",
+              "overfold": "Overfoldar versus sizes maiores ou caso esteja jogando contra o UTG/HJ"
+            }
+          },
+          "turn": {
+            "vs_c": {
+              "xr_allin": "Ir de XR all in com draws de equidade alta (open ended+) e nuts vulneráveis",
+              "value": "Por valor, favorecer betar somente os melhores top pairs (e overpairs) que podem facilmente ir pra 3 streets na maioria dos runouts",
+              "example": "Exemplo: AA, AK, KQ on K72r 9",
+              "bluff": "Se sua mão não tem equidade o suficiente pra ir de XC ou XR, mas funciona bem como bet, vamos blefar"
+            },
+            "vs_x": {
+              "bluff": "Betar todos os blefes por B50",
+              "value": "Betar com mãos boas que podem ir pra 2 streets de valor",
+              "medium": "Dar check com mãos médias pra dar XC"
+            },
+            "vs_b_b": {
+              "strategy": "Approach GTO, foldando mãos que continuam com frequência baixa vs BTN e foldando todas as estratégias mistas vs CO, HJ e UTG"
+            },
+            "vs_bc": {
+              "description": "Após termos dado check/raise flop",
+              "strategy": "Não existe nenhum grande desvio aqui de ambos os perfis, então vamos jogar bem 'abc' continuando a betar somente com os blefes de alta equidade"
+            },
+            "vs_r_b": {
+              "vs_regs": {
+                "strategy": "Approach GTO, foldando todas as estratégias mistas contra CO, HJ e UTG"
+              },
+              "vs_fishes": {
+                "strategy": "Call com todos os bluffcatchers",
+                "note": "Node extremamente overblefado por fishes no turn e no river"
+              }
+            }
+          },
+          "river": {
+            "vs_c_c": {
+              "bluff": "Betar todos os blefes pelo size de all in",
+              "exception": "A não ser quando a mão é um give up puro ou com alta frequência por teoria",
+              "exception_note": "Normalmente acontece nos piores runouts ou quando bloqueamos o range de fold do vilão, como KTdd @ 9d8s2c 2d 3h",
+              "value": "Com mãos de valor não ir muito thin"
+            },
+            "vs_c_x": {
+              "bluff": "Betar todos os blefes com a size de 75% ou 150%"
+            },
+            "vs_c_x_b": {
+              "strategy": "Dar call com todos os bluffcatchers, não importa o size",
+              "note": "Linha extremamente overblefada"
+            },
+            "vs_c_c_b": {
+              "vs_regs": {
+                "strategy": "Foldar todos os bluffcatchers. Somente dar call se dominar valor"
+              },
+              "vs_fishes": {
+                "strategy": "Dar call com todos os bluffcatchers, não importa o size",
+                "note": "Linha extremamente overblefada por fishes"
+              }
+            },
+            "vs_b_b_b": {
+              "strategy": "Foldar todos os bluffcatchers"
+            },
+            "vs_r_x": {
+              "bluff": "Betar todos os blefes",
+              "note": "Existe um overfold grande pra todos os sizes, então nunca dar check com uma mão sem valor de showdown"
+            },
+            "vs_r_x_b": {
+              "strategy": "Dar call com todos os bluffcatchers"
+            },
+            "vs_b_x": {
+              "bluff": "Betar todos os blefes",
+              "note": "Existe um overfold grande pra todos os sizes, então nunca dar check com uma mão sem valor de showdown"
+            },
+            "vs_b_x_b": {
+              "strategy": "Dar call com todos os bluffcatchers, se a size no flop foi até 50%"
+            },
+            "vs_bc_c": {
+              "description": "No caso em que damos check/raise flop e continuamos barrelando turn",
+              "strategy": "Ser extremamente seletivo com os blefes, na dúvida, vá para o give up"
+            },
+            "vs_x_b_b": {
+              "strategy": "Dar call com todos os bluffcatchers"
+            },
+            "vs_x_c": {
+              "bluff": "Betar todos os blefes"
+            }
+          }
+        },
+        "ev_hack": "Todas as linhas desse node que o fish da Raise, basicamente são overblefadas ou tem overfold"
+      },
+      {
+        "id": 5,
+        "name": "SRP IP PFC",
+        "description": "Single Raised Pot - In Position - Pre-Flop Caller",
+        "streets": {
+          "flop": {
+            "vs_b": {
+              "small_sizes": "Overcall contra sizes de até 50%",
+              "defense_note": "Defesa bem difícil e pouco intuitiva pela natureza wide dos ranges, muitos backdoors e cartas altas devem ser defendidos",
+              "polar_sizes": "Call padrão contra sizes polarizadas (66%+) vs ambos os perfis",
+              "raise": "Raise linear vs sizes polarizadas (não faça slowplay com mãos fortes)",
+              "overraise": "Muito overraise vs cbet de até 50% - jogadores overfoldam muito aqui"
+            },
+            "vs_x": {
+              "stab_strategy": "Usar uma estratégia de stab um pouco mais agressiva com blefes (principalmente draws e backdoors) que a teoria",
+              "sizing": "Stab com size de 50% - underraise",
+              "medium_hands": "Com mãos médias, favorecer uma estratégia de stab um pouco mais passiva que a teoria",
+              "reason": "Fishes dão bastante delay cbet e overblefam na linha X-B-B"
+            }
+          },
+          "turn": {
+            "vs_b_b": {
+              "note": "Extremamente dependente da size no flop",
+              "vs_cbet_33": {
+                "description": "Vs cbet flop de até 33%",
+                "strategy": "Overcall vs cbet turn de até 75%",
+                "raise": "Raise a maioria dos blefes vs cbet turn de até 75%"
+              },
+              "vs_cbet_50": {
+                "description": "Vs cbet flop de 50%",
+                "strategy": "Overcall vs cbet turn de até 75%"
+              },
+              "vs_cbet_66_plus": {
+                "description": "Vs cbet flop de 66%+",
+                "strategy": "Overfold"
+              }
+            },
+            "vs_b_x": {
+              "bluff": "Bet todos os blefes com size de 25%",
+              "exception": "Exceto se betaram polar (66%+) no flop",
+              "exception_action": "Nestes casos bet somente os melhores blefes e dê check com o restante",
+              "value": "Com valor aposte apenas mãos com 2 streets. Se sua mão não conseguirá value betar em muitos rivers, prefira o check back"
+            },
+            "vs_bc_x": {
+              "strategy": "Não há overfold nesse node e tem um pouco de overcall contra alguns sizes",
+              "action": "Continuar barrelando somente os melhores blefes e as mãos muito boas"
+            },
+            "vs_xc_x": {
+              "bluff": "Bet a maioria dos blefes com size de 50% vs ambos os perfis",
+              "value": "Polarize muito seus valores, não aposte mãos que não podem apostar river por valor"
+            },
+            "vs_xr_b": {
+              "strategy": "Continuar pagando somente com as melhores mãos de valor e os melhores draws"
+            },
+            "vs_x_x": {
+              "bluff": "Existe um grande overfold aqui, então betar todos os blefes",
+              "value": "Apostar por valor somente mãos que podem continuar apostando a maioria dos rivers"
+            },
+            "vs_x_b": {
+              "overcall": "Dar overcall comparado com a teoria contra qualquer size",
+              "overraise": "Dar overraise comparado com a teoria enfrentando sizes de até 50%",
+              "river_note": "Se der raise e tomar call, ser seletivo com blefes no river porque as frequências de fold no river são próximas da teoria"
+            }
+          },
+          "river": {
+            "vs_b_b_b": {
+              "note": "EXTREMAMENTE DEPENDENTE DA SIZE DO FLOP",
+              "small_flop": "Dê um pequeno overcall quando a size do flop foi de até 50%",
+              "raise": "Raise somente por valor vs três bets polares",
+              "overbets": "Overfold muito vs overbets",
+              "bluff_raise": "Nunca dê raise river por blefe"
+            },
+            "vs_b_xc_x": {
+              "bluff": "Bet todos os blefes"
+            },
+            "vs_b_x_b": {
+              "strategy": "Overcall vs ambos os perfis",
+              "note": "Linha muito overblefada"
+            },
+            "vs_bc_x_x": {
+              "bluff": "Betar todos os blefes por B50 a B120 (dependendo do que você quer representar)",
+              "vs_raise": "Se tomar raise pagar apenas caso esteja dominando valor"
+            },
+            "vs_bc_xc_x": {
+              "bluff": "Desistir com os blefes, ser bem seletivo com as mãos de valor"
+            },
+            "vs_xc_x_b": {
+              "strategy": "Dar call com todos os bluffcatchers enfrentando B30-120"
+            },
+            "vs_xc_xc_x_and_xc_x_x": {
+              "bluff": "Bet todos os blefes com size de 50-120%",
+              "value": "Não value bet muito thin"
+            },
+            "vs_b_b_x": {
+              "bluff": "Bet todos os blefes com size que faça mais sentido de 50-120% vs ambos os perfis",
+              "note": "Existe um overfold grande pra todos os sizes, então nunca dar check com uma mão sem valor de showdown",
+              "value": "Não value bet thin"
+            },
+            "vs_xr_b_b": {
+              "strategy": "Favorecer o fold, exceto versus perfis bem agressivos"
+            },
+            "vs_x_b_x_or_x_xc_x": {
+              "bluff": "Betar todos os blefes por B50 ou B150",
+              "note": "Existe um overfold grande pra todos os sizes, então nunca dar check com uma mão sem valor de showdown"
+            }
+          }
+        }
+      },
+      {
+        "id": 6,
+        "name": "3BP IP PFC",
+        "description": "3-Bet Pot - In Position - Pre-Flop Caller",
+        "streets": {
+          "flop": {
+            "vs_b": {
+              "warning": "É bem comum overfoldar neste spot, então certifique-se de fazer vários drills pra se familiarizar com a defesa",
+              "defense": "Até 50% não foldar nenhum par ou draw",
+              "vs_b30": "Quando enfrentar B30 (size mais comum de regs), usar uma estratégia de raise mais agressiva que a teoria na parte mixed por blefe",
+              "raise_polar": "Raise linear vs sizes polarizadas (não faça slowplay com mãos fortes)"
+            },
+            "vs_x": {
+              "strategy": "Dar check atrás com todas as mãos"
+            }
+          },
+          "turn": {
+            "vs_b_b": {
+              "after_b30_b50": "Defender 2nd pairs+ e bons draws após flop B30 ou B50, favorecendo o mais o fold do UTG-HJ",
+              "after_b70_plus": "Favorecer o fold após o flop B70+"
+            },
+            "vs_b_x": {
+              "bluff": "Bet todos os blefes com size de 30%",
+              "value": "Com valor aposte apenas mãos com 2 streets. Se sua mão não conseguirá value betar em muitos rivers, prefira o check back"
+            },
+            "vs_bc_x": {
+              "strategy": "Continuar betando somente valor"
+            },
+            "vs_x_x": {
+              "bluff": "Betar todos os blefes por B25"
+            },
+            "vs_x_b": {
+              "strategy": "Em dúvida com uma mão média, favorecer o call"
+            }
+          },
+          "river": {
+            "vs_b_b_b": {
+              "small_flop": "Pagar com os melhores bluffcatchers quando a size do flop foi de 33% ou menor",
+              "large_flop": "Foldar todas as mãos que não dominam valor versus sizes flop mais altas"
+            },
+            "vs_b_xc_x": {
+              "bluff": "Bet todos os blefes com o tamanho de All-in"
+            },
+            "vs_b_x_b": {
+              "strategy": "Pagar com todos os bluffcatchers se o flop foi até 50%"
+            },
+            "vs_bc_x_x": {
+              "bluff": "Betar todos os blefes por B50 ou all in",
+              "note": "Existe um overfold grande pra todos os sizes, então nunca dar check com uma mão sem valor de showdown"
+            },
+            "vs_b_b_x": {
+              "bluff": "Bet todos os blefes com size de 120% (ou a size que faça mais sentido) vs ambos os perfis",
+              "note": "Existe um overfold grande pra todos os sizes, então nunca dar check com uma mão sem valor de showdown",
+              "value": "Não value bet thin"
+            },
+            "vs_x_b_b": {
+              "strategy": "Normalmente overblefada na maioria das combinações de size, então pagar com todos os bluffcatchers"
+            },
+            "vs_x_b_x_or_x_xc_x": {
+              "bluff": "Betar todos os blefes por B120",
+              "note": "Existe um overfold grande pra todos os sizes, então nunca dar check com uma mão sem valor de showdown"
+            }
+          }
+        }
+      },
+      {
+        "id": 7,
+        "name": "SRP OOP PFC",
+        "description": "Single Raised Pot - Out of Position - Pre-Flop Caller",
+        "streets": {
+          "flop": {
+            "vs_b": {
+              "vs_cbet_50": {
+                "description": "vs cbet até 50%",
+                "strategy": "Overcall vs todas as formações (transforme tudo que é mixed entre call e fold em puro call)",
+                "backdoors": "Geralmente os backdoors fortes são o bottom do range. Quão mais tight a formação, mais forte precisa ser seu backdoor",
+                "study": "Estude o GTO para ter mais conhecimento das piores mãos que você deve defender no seu range em diferentes formações",
+                "xr_bluff": "Favorecer os melhores blefes para check/raise (gutshots+ em vez de backdoors). Sempre dar raise com mãos nutted"
+              },
+              "vs_cbet_66_plus": {
+                "description": "vs cbet 66%+",
+                "xr_bluff": "XR por blefe somente com mãos com muita equidade (OESD ou melhor)",
+                "xr_value": "XR por valor com o topo do range, não faça slowplay",
+                "reason": "A população dá overcall após size polar no flop (já estão com um range mais 'equity driven', tanto em relação aos valores e aos blefes)"
+              }
+            }
+          },
+          "turn": {
+            "vs_x": {
+              "bluff": "Bet todos os blefes e todos os bluffcatchers com size de 50% na maioria das texturas",
+              "caution": "Tomar cuidado quando o turn vier um A, K ou Q",
+              "value": "Apostar com mãos que conseguem ir pra 2 streets de valor"
+            },
+            "vs_bc": {
+              "description": "Após darmos o check/raise flop",
+              "strategy": "Continuar barrelando turn com um range polarizado",
+              "bluff": "Seja seletivo com os blefes, apenas com altas equidades"
+            },
+            "vs_b_b": {
+              "after_b30_flop": {
+                "vs_btn": "Contra o BTN, favorecer continuar com estratégias mistas (normalmente 2nd pairs+)",
+                "vs_co_utg": "Contra o CO-UTG, dar preferência ao fold com estratégias mistas pois regs underblefam river com a maioria dos sizes",
+                "caution": "Ficar atento aos bordos em que existem menos blefes que a média (4a para o straight, flop Ahi, flop monotone, flop conectado com straight possível)"
+              }
+            }
+          },
+          "river": {
+            "vs_x_c": {
+              "bluff": "Bet todos os blefes com size de 50% ou 120%",
+              "sizing": "Selecione a size baseado na textura"
+            },
+            "vs_bc_c": {
+              "bluff": "Não há exploits aqui, dê give up com todos os blefes",
+              "value": "Não podemos value betar thin, na dúvida prefira perder valor dando check"
+            },
+            "vs_b_b_b": {
+              "strategy": "Seja conservador com os bluffcatchers, pagar apenas os melhores vs o BTN",
+              "overbets": "Overfold vs overbet em qualquer formação"
+            },
+            "vs_b_x": {
+              "bluff": "Bet todos os blefes com size de 50 a 120%",
+              "nuts": "Bet todos os nuts com size de 120% (nunca faça slowplay)",
+              "top_pairs": "Top pairs bons em bordos desconectados são fortes o suficiente",
+              "strong_hands": "Bet todas as mãos fortes não-nuts com size de 50%"
+            },
+            "vs_b_x_b": {
+              "strategy": "Overcall desde que flop não tenha sido maior de B50",
+              "caution": "Overfold vs regs em UTG-HJ"
+            },
+            "vs_x_b_b": {
+              "strategy": "Overcall BTN e CO. Cuidado com HJ e UTG"
+            },
+            "vs_bc_x": {
+              "bluff": "Bet todos os blefes"
+            }
+          }
+        },
+        "observations": {
+          "tight_formation": "Em formações tight (UTG e MP) os overfolds são menores, então você precisa ser mais seletivo com os blefes, especilamente em linhas de XR no flop ou no turn",
+          "position_difference": "Outra coisa importante é que uma linha overblefada vs o BTN pode (e vai ser na maioria das vezes) ser underblefada vs o UTG",
+          "bluffcatch_focus": "Então foque em dar bluffcatcher apenas vs late formations"
+        }
+      },
+      {
+        "id": 8,
+        "name": "3BP OOP PFC",
+        "description": "3-Bet Pot - Out of Position - Pre-Flop Caller",
+        "streets": {
+          "flop": {
+            "vs_b": {
+              "defense": "Defender 2nd pairs+ (não pocket pairs) e melhores draws",
+              "xr_strategy": "Favorecer uma estratégia mais agressiva de XR (especialmente na formação BB vs SB)",
+              "tight_positions": "Na dúvida favorecer overfold nas posições tight",
+              "vs_66_plus": "Overfold vs cbet de 66%+",
+              "gto_note": "GTO já folda muito vs sizes baixas no flop",
+              "pocket_pairs": "Preste atenção a região dos pocket pairs, já podemos foldar muitos deles aqui versus sizes baixas"
+            }
+          },
+          "turn": {
+            "vs_x": {
+              "bluff": "Bet os blefes que tenham alguma equidade com size de 50%",
+              "value": "Bet a maioria das suas mãos de valor e protection vs a maioria dos oponentes",
+              "reason": "Não há overblefe para induzir dando check"
+            },
+            "vs_bc": {
+              "strategy": "Não ser muito agressivo (tanto com valor como com thin value)",
+              "action": "Betar somente o topo do range e draws de equidade alta"
+            },
+            "vs_b_b": {
+              "strategy": "Overfold (2nd barrel é levemente underblefado)",
+              "fold": "Fold todas as mãos que são 0EV por teoria (call somente com mãos que são puro call no GTO)",
+              "xr_shove": "XR shove com draws de high equity (combo draws ou 2 overcards + flush draw)"
+            }
+          },
+          "river": {
+            "vs_x_c": {
+              "bluff": "Bet todos os blefes com size de 120% ou 50% (após betar turn com 25%)",
+              "sizing_preference": "Favoreça a size de 50% em situações inelásticas (bordos nos quais a frequencia de fold do vilão não vai variar muito em função da size)",
+              "example": "Ex: J22 - Q - 3 (Aqui o vilão vai pagar com Qx e Jx contra a maioria dos sizes e foldar o resto)"
+            },
+            "vs_bc_c": {
+              "bluff": "Não existe overfold aqui, desista com seus blefes",
+              "value": "Quando estiver value betando, prefira perder uma value bet do que acabar se auto value betando (não vá thin por valor)"
+            },
+            "vs_b_b_b": {
+              "general": "No geral muito underblefado, folde todos os seus bluffcatchers - pagar somente com mãos que dominam valor",
+              "exception": "Exceto BB vs SB, onde existe um pequeno overblefe após flop B30, nessa formação pagar com os melhores bluffcatchers"
+            },
+            "vs_b_x": {
+              "bluff": "Betar todos os blefes",
+              "note": "Existe um overfold grande pra todos os sizes, então nunca dar check com uma mão sem valor de showdown"
+            },
+            "vs_b_x_b": {
+              "vs_regs": {
+                "strategy": "Linha underblefada por regs (exceto BBxSB), folde todos os bluffcatchers e pague somente com mãos que dominam valor",
+                "bluff_raise": "Se você chegar nesta linha com uma mão sem valor de showdown, sempre dar raise por blefe contra a sequência de size B30-X-B50 (não precisa ser raise all in)"
+              },
+              "vs_fishes": {
+                "strategy": "Normalmente uma linha bem overblefada por fishes, não importa as posições"
+              }
+            },
+            "vs_x_b_b": {
+              "vs_regs": {
+                "strategy": "No geral muito underblefado (exceto BBxSB), folde todos os seus bluffcatchers - pagar somente com mãos que dominam valor"
+              },
+              "vs_fishes": {
+                "strategy": "Bem overblefado, pagar com todos os bluffcatchers"
+              }
+            },
+            "vs_bc_x": {
+              "bluff": "Bet todos os blefes com size de 50% ou all in"
+            },
+            "vs_x_x": {
+              "bluff": "Bet todos os blefes com size de 120%",
+              "note": "Nunca dar check com uma mão sem valor de showdown"
+            }
+          }
+        },
+        "notes": {
+          "bb_vs_sb": "As linhas de X-B-B e B-X-B são muito overblefadas por regs na formação BBxSB, diferente de qualquer outra"
+        }
+      },
+      {
+        "id": 9,
+        "name": "4BP PFR (IP e OOP)",
+        "description": "4-Bet Pot - Pre-Flop Raiser - In Position e Out of Position",
+        "streets": {
+          "flop": {
+            "c_bet": {
+              "action": "Betar range (size 25%) em todos os bordos exceto bordos médio-baixos conetados"
+            },
+            "vs_r": {
+              "strategy": "Foldar mais do que a teoria nas regiões mistas"
+            }
+          },
+          "turn": {
+            "vs_c": {
+              "after_b25_flop": "Depois de betar B25 ou menor no flop, betar air e draws fracos (como gutshot) por B25",
+              "value": "Betar novamente com B25 com mãos que podem shovar na maioria dos rivers",
+              "medium": "Check com draws médios e mãos médias"
+            },
+            "vs_x": {
+              "action": "Apostar todos os blefes e mãos boas por B25"
+            },
+            "vs_b_b": {
+              "strategy": "Foldar os puros bluffcatchers"
+            },
+            "vs_r_b": {
+              "strategy": "Foldar tudo que não esteja dominando valor"
+            }
+          },
+          "river": {
+            "vs_c_c": {
+              "bluff": "Betar todos os blefes pelo size de all in",
+              "value": "Com mãos de valor não ir muito thin"
+            },
+            "vs_c_x": {
+              "bluff": "Betar todos os blefes com a size de 50%"
+            },
+            "vs_c_x_b": {
+              "strategy": "Favorecer dar call com um bluffcatcher somente contra uma bet não all in com size B50"
+            },
+            "vs_c_c_b_and_c_b_b": {
+              "strategy": "Foldar todos os bluffcatchers. Somente dar call se dominar valor"
+            }
+          }
+        }
+      },
+      {
+        "id": 10,
+        "name": "4BP PFC (IP e OOP)",
+        "description": "4-Bet Pot - Pre-Flop Caller - In Position e Out of Position",
+        "streets": {
+          "flop": {
+            "vs_b": {
+              "study": "Estude e faça drills deste spot pra se familiarizar com a defesa",
+              "default": "Na dúvida, favorecer o fold"
+            },
+            "vs_x": {
+              "strategy": "Usar uma estratégia de stab um pouco mais agressiva que a teoria",
+              "exception": "Com exceção de boards A e K high"
+            }
+          },
+          "turn": {
+            "vs_x": {
+              "bluff": "Bet a maioria dos seus blefes com size de 20%"
+            },
+            "vs_b_b": {
+              "general": "Approach GTO enfrentando bets não all-in",
+              "sb_vs_bb": "Na formação SB vs BB, favorecer continuar com estratégias mistas, transformando draws que são mixed call/raise em puro raises"
+            }
+          },
+          "river": {
+            "vs_x_c": {
+              "bluff": "Betar todos os blefes por B30"
+            },
+            "vs_b_b_b": {
+              "strategy": "No geral muito underblefado, folde todos os seus bluffcatchers - pagar somente com mãos que dominam valor"
+            },
+            "vs_b_x": {
+              "bluff": "Betar todos os blefes",
+              "note": "Existe um overfold grande pra todos os sizes, então nunca dar check com uma mão sem valor de showdown"
+            },
+            "vs_b_x_b": {
+              "strategy": "Linha underblefada, folde todos os bluffcatchers e pague somente com mãos que dominam valor",
+              "note": "Atenção ao desvio da tendência geral nesse spot"
+            },
+            "vs_x_b_b": {
+              "strategy": "Muito underblefado, folde todos os seus bluffcatchers"
+            }
+          }
+        }
+      }
+    ],
+    "glossary": {
+      "SRP": "Single Raised Pot - Pote com apenas um raise pré-flop",
+      "3BP": "3-Bet Pot - Pote com 3-bet pré-flop",
+      "4BP": "4-Bet Pot - Pote com 4-bet pré-flop",
+      "IP": "In Position - Em posição",
+      "OOP": "Out of Position - Fora de posição",
+      "PFR": "Pre-Flop Raiser - Quem deu raise pré-flop",
+      "PFC": "Pre-Flop Caller - Quem deu call pré-flop",
+      "B25": "Bet 25% do pote",
+      "B30": "Bet 30% do pote",
+      "B50": "Bet 50% do pote",
+      "B75": "Bet 75% do pote",
+      "B100": "Bet 100% do pote (pot-sized bet)",
+      "B120": "Bet 120% do pote (overbet)",
+      "B150": "Bet 150% do pote (overbet)",
+      "XC": "Check-Call",
+      "XR": "Check-Raise",
+      "XF": "Check-Fold",
+      "TP": "Top Pair",
+      "TPGK": "Top Pair Good Kicker",
+      "FD": "Flush Draw",
+      "OESD": "Open-Ended Straight Draw",
+      "SDV": "Showdown Value",
+      "EV": "Expected Value - Valor Esperado",
+      "GTO": "Game Theory Optimal",
+      "SPR": "Stack-to-Pot Ratio",
+      "Donk": "Donk bet - Apostar fora de posição quando não foi o agressor da rua anterior",
+      "Stab": "Stab bet - Aposta de continuação quando o oponente dá check",
+      "Probe": "Probe bet - Apostar após o oponente dar check behind",
+      "Bluffcatcher": "Mão que só ganha contra blefes",
+      "Overcall": "Dar call com mais frequência que o GTO",
+      "Overfold": "Foldar com mais frequência que o GTO",
+      "Overblefe": "Blefar com mais frequência que o GTO",
+      "Underblefe": "Blefar com menos frequência que o GTO",
+      "Underraise": "Dar raise com menos frequência que o GTO",
+      "Fastplay": "Jogar agressivamente com mãos fortes",
+      "Slowplay": "Jogar passivamente com mãos fortes",
+      "Give up": "Desistir da mão",
+      "Barrel": "Continuar apostando nas ruas seguintes",
+      "Thin value": "Apostar por valor com mãos marginais",
+      "Polarize": "Dividir o range entre mãos muito fortes e blefes",
+      "Monotone": "Board com três cartas do mesmo naipe",
+      "Rainbow": "Board com três naipes diferentes",
+      "Two tone": "Board com duas cartas do mesmo naipe"
+    }
+  }
+}

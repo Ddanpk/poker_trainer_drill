@@ -1,0 +1,173 @@
+{
+  "rfi_ranges": {
+    "description": "Ranges de RFI (Raise First In) por posição - Estratégia de abertura pré-flop",
+    "version": "1.0",
+    "positions": {
+      "UTG": {
+        "name": "Under The Gun",
+        "description": "Primeira posição a agir pré-flop, range mais tight",
+        "total_hands": 41,
+        "hand_categories": {
+          "pocket_pairs": ["44", "55", "66", "77", "88", "99", "TT", "JJ", "QQ", "KK", "AA"],
+          "suited_connectors": ["65s", "76s", "T9s"],
+          "suited_gappers": ["J9s", "JTs", "Q9s", "QTs", "QJs", "K8s", "K9s", "KTs", "KJs", "KQs"],
+          "suited_aces": ["A2s", "A3s", "A4s", "A5s", "A6s", "A7s", "A8s", "A9s", "ATs", "AJs", "AQs", "AKs"],
+          "offsuit_broadway": ["ATo", "AJo", "AQo", "AKo", "KQo"]
+        },
+        "range": [
+          "44", "55", "66", "77", "88", "99", "TT", "JJ", "QQ", "KK", "AA",
+          "65s", "76s", "T9s",
+          "J9s", "JTs",
+          "Q9s", "QTs", "QJs",
+          "K8s", "K9s", "KTs", "KJs", "KQs",
+          "A2s", "A3s", "A4s", "A5s", "A6s", "A7s", "A8s", "A9s", "ATs", "AJs", "AQs", "AKs",
+          "ATo", "AJo", "AQo", "AKo",
+          "KQo"
+        ],
+        "frequency_percentage": "~12%"
+      },
+      "MP": {
+        "name": "Middle Position",
+        "description": "Posição intermediária, range ligeiramente mais amplo que UTG",
+        "total_hands": 44,
+        "hand_categories": {
+          "pocket_pairs": ["44", "55", "66", "77", "88", "99", "TT", "JJ", "QQ", "KK", "AA"],
+          "suited_connectors": ["65s", "76s", "87s", "T9s"],
+          "suited_gappers": ["J9s", "JTs", "Q9s", "QTs", "QJs", "K8s", "K9s", "KTs", "KJs", "KQs"],
+          "suited_aces": ["A2s", "A3s", "A4s", "A5s", "A6s", "A7s", "A8s", "A9s", "ATs", "AJs", "AQs", "AKs"],
+          "offsuit_broadway": ["ATo", "AJo", "AQo", "AKo", "KJo", "KQo", "QJo"]
+        },
+        "range": [
+          "44", "55", "66", "77", "88", "99", "TT", "JJ", "QQ", "KK", "AA",
+          "65s", "76s", "87s", "T9s",
+          "J9s", "JTs",
+          "Q9s", "QTs", "QJs",
+          "K8s", "K9s", "KTs", "KJs", "KQs",
+          "A2s", "A3s", "A4s", "A5s", "A6s", "A7s", "A8s", "A9s", "ATs", "AJs", "AQs", "AKs",
+          "ATo", "AJo", "AQo", "AKo",
+          "KJo", "KQo", "QJo"
+        ],
+        "frequency_percentage": "~13%"
+      },
+      "CO": {
+        "name": "Cut Off",
+        "description": "Penúltima posição, range significativamente mais amplo",
+        "total_hands": 66,
+        "hand_categories": {
+          "pocket_pairs": ["22", "33", "44", "55", "66", "77", "88", "99", "TT", "JJ", "QQ", "KK", "AA"],
+          "suited_connectors": ["54s", "65s", "76s", "86s", "87s", "97s", "98s", "T9s"],
+          "suited_one_gappers": ["T6s", "T7s", "T8s", "J7s", "J8s", "J9s", "JTs"],
+          "suited_queens": ["Q5s", "Q6s", "Q7s", "Q8s", "Q9s", "QTs", "QJs"],
+          "suited_kings": ["K3s", "K4s", "K5s", "K6s", "K7s", "K8s", "K9s", "KTs", "KJs", "KQs"],
+          "suited_aces": ["A2s", "A3s", "A4s", "A5s", "A6s", "A7s", "A8s", "A9s", "ATs", "AJs", "AQs", "AKs"],
+          "offsuit_broadway": ["A9o", "ATo", "AJo", "AQo", "AKo", "KTo", "KJo", "KQo", "QTo", "QJo", "JTo"]
+        },
+        "range": [
+          "22", "33", "44", "55", "66", "77", "88", "99", "TT", "JJ", "QQ", "KK", "AA",
+          "54s", "65s", "76s", "86s", "87s", "97s", "98s", "T8s", "T7s", "T6s", "T9s",
+          "J7s", "J8s", "J9s", "JTs",
+          "Q8s", "Q9s", "QTs", "QJs", "Q7s", "Q6s", "Q5s",
+          "K8s", "K9s", "KTs", "KJs", "KQs", "K7s", "K6s", "K5s", "K4s", "K3s",
+          "A2s", "A3s", "A4s", "A5s", "A6s", "A7s", "A8s", "A9s", "ATs", "AJs", "AQs", "AKs",
+          "A9o", "ATo", "AJo", "AQo", "AKo",
+          "KTo", "KJo", "KQo", "QTo", "QJo", "JTo"
+        ],
+        "frequency_percentage": "~25%"
+      },
+      "BTN": {
+        "name": "Button",
+        "description": "Melhor posição, range mais amplo de todas as posições",
+        "total_hands": 82,
+        "hand_categories": {
+          "pocket_pairs": ["22", "33", "44", "55", "66", "77", "88", "99", "TT", "JJ", "QQ", "KK", "AA"],
+          "suited_connectors": ["54s", "65s", "75s", "76s", "86s", "87s", "97s", "98s", "T9s"],
+          "suited_one_gappers": ["T6s", "T7s", "T8s", "J6s", "J7s", "J8s", "J9s", "JTs"],
+          "suited_jacks": ["J4s", "J5s", "J6s", "J7s", "J8s", "J9s", "JTs"],
+          "suited_queens": ["Q2s", "Q3s", "Q4s", "Q5s", "Q6s", "Q7s", "Q8s", "Q9s", "QTs", "QJs"],
+          "suited_kings": ["K2s", "K3s", "K4s", "K5s", "K6s", "K7s", "K8s", "K9s", "KTs", "KJs", "KQs"],
+          "suited_aces": ["A2s", "A3s", "A4s", "A5s", "A6s", "A7s", "A8s", "A9s", "ATs", "AJs", "AQs", "AKs"],
+          "offsuit_aces": ["A2o", "A3o", "A4o", "A5o", "A6o", "A7o", "A8o", "A9o", "ATo", "AJo", "AQo", "AKo"],
+          "offsuit_broadway": ["KTo", "KJo", "KQo", "QTo", "QJo", "Q9o", "JTo", "J9o"]
+        },
+        "range": [
+          "22", "33", "44", "55", "66", "77", "88", "99", "TT", "JJ", "QQ", "KK", "AA",
+          "54s", "65s", "75s", "76s", "86s", "87s", "97s", "98s", "T8s", "T7s", "T6s", "T9s",
+          "J4s", "J5s", "J6s", "J7s", "J8s", "J9s", "JTs",
+          "Q8s", "Q9s", "QTs", "QJs", "Q7s", "Q6s", "Q5s", "Q4s", "Q3s", "Q2s",
+          "K8s", "K9s", "KTs", "KJs", "KQs", "K7s", "K6s", "K5s", "K4s", "K3s", "K2s",
+          "A2s", "A3s", "A4s", "A5s", "A6s", "A7s", "A8s", "A9s", "ATs", "AJs", "AQs", "AKs",
+          "A2o", "A3o", "A4o", "A5o", "A6o", "A7o", "A8o", "A9o", "ATo", "AJo", "AQo", "AKo",
+          "KTo", "KJo", "KQo", "QTo", "QJo", "Q9o", "JTo", "J9o"
+        ],
+        "frequency_percentage": "~45%"
+      },
+      "SB": {
+        "name": "Small Blind",
+        "description": "Small blind vs Big blind, range amplo similar ao BTN",
+        "total_hands": 82,
+        "hand_categories": {
+          "pocket_pairs": ["22", "33", "44", "55", "66", "77", "88", "99", "TT", "JJ", "QQ", "KK", "AA"],
+          "suited_connectors": ["54s", "65s", "75s", "76s", "86s", "87s", "97s", "98s", "T9s"],
+          "suited_one_gappers": ["T6s", "T7s", "T8s", "J6s", "J7s", "J8s", "J9s", "JTs"],
+          "suited_jacks": ["J4s", "J5s", "J6s", "J7s", "J8s", "J9s", "JTs"],
+          "suited_queens": ["Q2s", "Q3s", "Q4s", "Q5s", "Q6s", "Q7s", "Q8s", "Q9s", "QTs", "QJs"],
+          "suited_kings": ["K2s", "K3s", "K4s", "K5s", "K6s", "K7s", "K8s", "K9s", "KTs", "KJs", "KQs"],
+          "suited_aces": ["A2s", "A3s", "A4s", "A5s", "A6s", "A7s", "A8s", "A9s", "ATs", "AJs", "AQs", "AKs"],
+          "offsuit_aces": ["A2o", "A3o", "A4o", "A5o", "A6o", "A7o", "A8o", "A9o", "ATo", "AJo", "AQo", "AKo"],
+          "offsuit_broadway": ["KTo", "KJo", "KQo", "QTo", "QJo", "Q9o", "JTo", "J9o"]
+        },
+        "range": [
+          "22", "33", "44", "55", "66", "77", "88", "99", "TT", "JJ", "QQ", "KK", "AA",
+          "54s", "65s", "75s", "76s", "86s", "87s", "97s", "98s", "T8s", "T7s", "T6s", "T9s",
+          "J4s", "J5s", "J6s", "J7s", "J8s", "J9s", "JTs",
+          "Q8s", "Q9s", "QTs", "QJs", "Q7s", "Q6s", "Q5s", "Q4s", "Q3s", "Q2s",
+          "K8s", "K9s", "KTs", "KJs", "KQs", "K7s", "K6s", "K5s", "K4s", "K3s", "K2s",
+          "A2s", "A3s", "A4s", "A5s", "A6s", "A7s", "A8s", "A9s", "ATs", "AJs", "AQs", "AKs",
+          "A2o", "A3o", "A4o", "A5o", "A6o", "A7o", "A8o", "A9o", "ATo", "AJo", "AQo", "AKo",
+          "KTo", "KJo", "KQo", "QTo", "QJo", "Q9o", "JTo", "J9o"
+        ],
+        "frequency_percentage": "~45%"
+      }
+    },
+    "position_comparison": {
+      "tightness_order": ["UTG", "MP", "CO", "BTN", "SB"],
+      "hand_count_by_position": {
+        "UTG": 41,
+        "MP": 44,
+        "CO": 66,
+        "BTN": 82,
+        "SB": 82
+      },
+      "key_differences": {
+        "early_positions": "UTG e MP jogam ranges mais tight, focando em mãos premium e suited connectors fortes",
+        "late_positions": "CO, BTN e SB podem abrir ranges muito mais amplos devido à vantagem posicional",
+        "small_pairs": "Apenas CO, BTN e SB incluem 22 e 33 no range de RFI",
+        "suited_trash": "BTN e SB incluem suited queens e kings baixos (Q2s-Q4s, K2s) que outras posições foldaM",
+        "offsuit_aces": "Apenas BTN e SB jogam aces offsuit baixos (A2o-A8o)"
+      }
+    },
+    "usage_notes": {
+      "rfi_definition": "RFI (Raise First In) significa ser o primeiro jogador a entrar no pote com um raise",
+      "adjustments": "Estes ranges são baselines e devem ser ajustados baseado em:",
+      "adjustment_factors": [
+        "Stack sizes (ajustar para short stack ou deep stack)",
+        "Tendências dos oponentes (mais tight ou loose)",
+        "Dinâmica da mesa (agressiva ou passiva)",
+        "Rake e estrutura do jogo",
+        "Skill edge sobre os oponentes"
+      ],
+      "implementation": "Use estes ranges como ponto de partida e refine baseado em análise de dados e resultados"
+    },
+    "hand_notation": {
+      "s": "Suited (mesmo naipe)",
+      "o": "Offsuit (naipes diferentes)",
+      "no_suffix": "Pocket pair (par de mão)",
+      "examples": {
+        "AKs": "Ás e Rei suited (mesmo naipe)",
+        "AKo": "Ás e Rei offsuit (naipes diferentes)",
+        "AA": "Par de Ases",
+        "JTs": "Valete e Dez suited"
+      }
+    }
+  }
+}
